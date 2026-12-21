@@ -12,7 +12,6 @@ from photo.video import is_video
 class Command(ScanPhotosCommand):
     help = "Checks for videos that aren't in the database"
     label = "videos"
-    use_ignore_extensions = False
 
     def wants(self, filename):
         return is_video(filename)

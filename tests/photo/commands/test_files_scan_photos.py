@@ -17,7 +17,7 @@ from tests.base import CommandTestCase, create_album, create_photo
 COMMAND = "files_scan_photos"
 
 
-@override_settings(IGNORE_FOLDERS=[], IGNORE_EXTENSIONS=[".db", ".ini"])
+@override_settings(IGNORE_FOLDERS=[])
 class FilesScanPhotosNoFlagsTests(CommandTestCase):
     def test_without_flags_the_command_errors(self):
         album = create_album("/2024/")
@@ -45,7 +45,7 @@ class FilesScanPhotosNoFlagsTests(CommandTestCase):
         return path
 
 
-@override_settings(IGNORE_FOLDERS=[], IGNORE_EXTENSIONS=[".db", ".ini"])
+@override_settings(IGNORE_FOLDERS=[])
 class FilesScanPhotosFilesPassTests(CommandTestCase):
     def setUp(self):
         super().setUp()
@@ -153,7 +153,7 @@ class FilesScanPhotosFilesPassTests(CommandTestCase):
     def test_a_scan_that_examines_no_files_does_not_crash(self):
         # A folder holding nothing but Thumbs.db means the inner `for name in
         # files` loop body never runs, on an empty PHOTO_ROOT and on any tree
-        # where every file is filtered out by IGNORE_EXTENSIONS.
+        # where every file is filtered out by IMAGE_EXTENSIONS.
         self.touch("Thumbs.db")
 
         output = self.run_command(COMMAND, files=True)
@@ -161,7 +161,7 @@ class FilesScanPhotosFilesPassTests(CommandTestCase):
         self.assertIn("OK", output)
 
 
-@override_settings(IGNORE_FOLDERS=[], IGNORE_EXTENSIONS=[".db", ".ini"])
+@override_settings(IGNORE_FOLDERS=[])
 class FilesScanPhotosDbPassTests(CommandTestCase):
     def setUp(self):
         super().setUp()

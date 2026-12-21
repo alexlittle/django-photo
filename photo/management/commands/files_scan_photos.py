@@ -1,8 +1,9 @@
 """
 Management command to find any photos that haven't been uploaded.
 
-Video files are handled separately by ``files_scan_videos`` (a subclass of this
-command), so they are ignored here.
+Only files with an extension in IMAGE_EXTENSIONS are considered. Video files
+(VIDEO_EXTENSIONS) are handled separately by ``files_scan_videos`` (a subclass
+of this command); anything else is ignored.
 """
 
 import os
@@ -10,22 +11,20 @@ import os
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from photo.lib import ignore_file, ignore_folder
+from photo.lib import ignore_folder, is_image
 from photo.models import Photo
-from photo.video import is_video
 
 
 class Command(BaseCommand):
     help = "Checks for photos that aren't in the database"
     # Singular/plural noun used in the report; files_scan_videos overrides these hooks.
     label = "photos"
-    # IGNORE_EXTENSIONS is a photo-side filter; the video scanner turns it off because
-    # IGNORE_EXTENSIONS typically lists the video extensions themselves.
-    use_ignore_extensions = True
 
     def wants(self, filename):
-        """Whether this command is responsible for the file (photos: everything but videos)."""
-        return not is_video(filename)
+        """
+        Whether this command is responsible for the file (photos: files matching IMAGE_EXTENSIONS).
+        """
+        return is_image(filename)
 
     def add_arguments(self, parser):
 
@@ -105,7 +104,7 @@ class Command(BaseCommand):
             if ignore_folder(root.replace(settings.PHOTO_ROOT, "") + "/"):
                 continue
             for name in files:
-                if not self.wants(name) or (self.use_ignore_extensions and ignore_file(name)):
+                if not self.wants(name):
                     continue
                 if self.find_photo_on_disk(root, name, verbose) is not None:
                     counter += 1

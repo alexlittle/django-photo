@@ -1,6 +1,6 @@
 """Tests for ``photo.lib``.
 
-``get_exif``, ``ignore_folder`` and ``ignore_file`` are pure/near-pure
+``get_exif``, ``ignore_folder`` and ``is_image`` are pure/near-pure
 functions. ``add_tags`` and ``rename_photo_file`` touch the database (and,
 for renaming, the filesystem). ``add_or_update_xmp_metadata`` drives libxmp
 against a real file on disk -- the XMP objects themselves are patched here so
@@ -19,8 +19,8 @@ from photo.lib import (
     add_tags,
     get_domain,
     get_exif,
-    ignore_file,
     ignore_folder,
+    is_image,
     rename_photo_file,
 )
 from photo.models import PhotoTag, Tag, TagCategory, TagProps
@@ -86,22 +86,21 @@ class IgnoreFolderTests(TestCase):
             self.assertTrue(ignore_folder("/photos/2024/anything"))
 
 
-class IgnoreFileTests(TestCase):
-    def test_a_file_with_a_configured_extension_is_ignored(self):
-        with override_settings(IGNORE_EXTENSIONS=[".db", ".tmp"]):
-            self.assertTrue(ignore_file("thumbs.db"))
+class IsImageTests(TestCase):
+    def test_a_file_matching_an_image_extension_is_an_image(self):
+        self.assertTrue(is_image("a.jpg"))
 
     def test_matching_is_case_insensitive(self):
-        with override_settings(IGNORE_EXTENSIONS=[".db"]):
-            self.assertTrue(ignore_file("Thumbs.DB"))
+        self.assertTrue(is_image("A.JPG"))
 
-    def test_a_file_with_no_matching_extension_is_not_ignored(self):
-        with override_settings(IGNORE_EXTENSIONS=[".db"]):
-            self.assertFalse(ignore_file("a.jpg"))
+    def test_other_files_are_not_images(self):
+        self.assertFalse(is_image("thumbs.db"))
+        self.assertFalse(is_image("clip.mp4"))
 
-    def test_no_configured_extensions_means_nothing_is_ignored(self):
-        with override_settings(IGNORE_EXTENSIONS=[]):
-            self.assertFalse(ignore_file("thumbs.db"))
+    def test_only_configured_extensions_count(self):
+        with override_settings(IMAGE_EXTENSIONS=["*.png"]):
+            self.assertTrue(is_image("a.png"))
+            self.assertFalse(is_image("a.jpg"))
 
 
 class AddTagsTests(PhotoRootTestCase):

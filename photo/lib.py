@@ -37,8 +37,10 @@ def ignore_folder(dir):
     return False
 
 
-def ignore_file(filename):
-    return any(filename.lower().endswith(ext) for ext in settings.IGNORE_EXTENSIONS)
+def is_image(filename):
+    """True if the filename matches IMAGE_EXTENSIONS (glob style, e.g. "*.jpg"), ignoring case."""
+    exts = tuple(ext.lstrip("*").lower() for ext in settings.IMAGE_EXTENSIONS)
+    return filename.lower().endswith(exts)
 
 
 def add_tags(photo, tags_str):

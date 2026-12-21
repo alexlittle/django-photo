@@ -25,9 +25,9 @@ ADMINS = (("Alex Little", "consult@alexlittle.net"),)
 
 SITE_ID = 1
 
-ROOT_URLCONF = "config.urls"
+ROOT_URLCONF = "settings.urls"
 
-WSGI_APPLICATION = "config.wsgi.application"
+WSGI_APPLICATION = "settings.wsgi.application"
 
 
 INSTALLED_APPS = [
@@ -165,7 +165,6 @@ CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 SESSION_COOKIE_NAME = "photo"
 
 CRISPY_TEMPLATE_PACK = "bootstrap4"
-IGNORE_EXTENSIONS = []
 IGNORE_FOLDERS = []
 PHOTOS_PER_PAGE = 400
 ALBUMS_PER_PAGE = 50
@@ -178,13 +177,3 @@ PHOTO_EXIF_TIMEZONE = "Europe/London"
 
 # for when comparing tag similarity
 IGNORE_TAG_REGEXS = []
-
-try:
-    from config.local_settings import *  # noqa: F403  # NOSONAR
-except ImportError:
-    import warnings
-
-    warnings.warn(
-        "Using default settings. Add `config/local_settings.py` for custom settings.",
-        stacklevel=2,
-    )

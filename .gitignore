@@ -13,3 +13,4 @@
 /env/
 /.idea/
 /.coverage
+/settings/local.py
