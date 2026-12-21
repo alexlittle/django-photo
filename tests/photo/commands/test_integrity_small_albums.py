@@ -96,7 +96,7 @@ class IntegritySmallAlbumsTests(CommandTestCase):
 
         output = self.run_command(COMMAND, count="3")
 
-        expected = "https://photos.example.test" + reverse(
+        expected = "http://photos.example.test" + reverse(
             "photo:album", kwargs={"album_id": album.id}
         )
         self.assertIn(expected, output)

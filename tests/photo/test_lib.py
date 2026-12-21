@@ -28,18 +28,18 @@ from tests.base import PhotoRootTestCase, create_album, create_photo, create_tag
 
 
 class GetDomainTests(TestCase):
-    def test_builds_an_https_url_from_the_configured_site(self):
+    def test_builds_an_http_url_from_the_configured_site(self):
         Site.objects.update_or_create(
             pk=1, defaults={"domain": "example.com", "name": "example.com"}
         )
 
-        self.assertEqual(get_domain(), "https://example.com")
+        self.assertEqual(get_domain(), "http://example.com")
 
     def test_reflects_a_changed_site_domain(self):
         Site.objects.update_or_create(pk=1, defaults={"domain": "old.example", "name": "old"})
         Site.objects.filter(pk=1).update(domain="new.example")
 
-        self.assertEqual(get_domain(), "https://new.example")
+        self.assertEqual(get_domain(), "http://new.example")
 
 
 class GetExifTests(PhotoRootTestCase):

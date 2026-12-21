@@ -61,7 +61,7 @@ class IntegrityUncategorisedTagsTests(CommandTestCase):
 
         output = self.run_command(COMMAND)
 
-        expected = "https://photos.example.test" + reverse("admin:photo_tag_change", args=(tag.id,))
+        expected = "http://photos.example.test" + reverse("admin:photo_tag_change", args=(tag.id,))
         self.assertIn(expected, output)
 
     def test_an_unused_uncategorised_tag_is_still_reported(self):

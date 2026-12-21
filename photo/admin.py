@@ -52,18 +52,6 @@ class TagPropsInline(admin.TabularInline):
 class TagAdmin(admin.ModelAdmin):
     list_display = ("name", "view_url", "tagcategory", "slug")
     search_fields = ["name"]
-    actions = [
-        "mark_category_place",
-        "mark_category_person",
-        "mark_category_animal",
-        "mark_category_date",
-        "mark_category_object",
-        "mark_category_food",
-        "mark_category_event",
-        "mark_category_activity",
-        "mark_category_organisation",
-        "mark_category_label",
-    ]
     inlines = [
         TagPropsInline,
     ]
@@ -73,45 +61,25 @@ class TagAdmin(admin.ModelAdmin):
 
     view_url.short_description = "View"
 
-    def mark_category_place(self, request, queryset):
-        tc = TagCategory.objects.get(name="Place")
-        queryset.update(tagcategory=tc)
+    def get_actions(self, request):
+        """Add a "Mark category: X" bulk action for every TagCategory in the database."""
+        actions = super().get_actions(request)
+        for category in TagCategory.objects.order_by("name"):
+            name = f"mark_category_{category.pk}"
+            actions[name] = (
+                self._make_mark_category_action(category.pk, name),
+                name,
+                f"Mark category: {category.name}",
+            )
+        return actions
 
-    def mark_category_person(self, request, queryset):
-        tc = TagCategory.objects.get(name="Person")
-        queryset.update(tagcategory=tc)
+    @staticmethod
+    def _make_mark_category_action(category_id, name):
+        def action(modeladmin, request, queryset):
+            queryset.update(tagcategory=TagCategory.objects.get(pk=category_id))
 
-    def mark_category_animal(self, request, queryset):
-        tc = TagCategory.objects.get(name="Animal")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_date(self, request, queryset):
-        tc = TagCategory.objects.get(name="Date")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_object(self, request, queryset):
-        tc = TagCategory.objects.get(name="Object")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_food(self, request, queryset):
-        tc = TagCategory.objects.get(name="Food")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_event(self, request, queryset):
-        tc = TagCategory.objects.get(name="Event")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_activity(self, request, queryset):
-        tc = TagCategory.objects.get(name="Activity")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_organisation(self, request, queryset):
-        tc = TagCategory.objects.get(name="Organisation")
-        queryset.update(tagcategory=tc)
-
-    def mark_category_label(self, request, queryset):
-        tc = TagCategory.objects.get(name="Label")
-        queryset.update(tagcategory=tc)
+        action.__name__ = name
+        return action
 
 
 class TagCategoryAdmin(admin.ModelAdmin):

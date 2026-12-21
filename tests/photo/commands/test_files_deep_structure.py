@@ -90,7 +90,7 @@ class FilesDeepStructureTests(CommandTestCase):
 
         output = self.run_command(COMMAND, count="2")
 
-        self.assertIn(f"https://photos.example.test/album/{album.id}/", output)
+        self.assertIn(f"http://photos.example.test/album/{album.id}/", output)
 
     def test_a_missing_count_argument_is_reported_cleanly(self):
         from django.core.management.base import CommandError

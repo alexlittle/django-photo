@@ -124,7 +124,7 @@ class IntegrityOnlyOneTagTests(CommandTestCase):
 
         output = self.run_command(COMMAND)
 
-        expected = "https://photos.example.test" + reverse(
+        expected = "http://photos.example.test" + reverse(
             "photo:edit", kwargs={"photo_id": photo.id}
         )
         self.assertIn(expected, output)

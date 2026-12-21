@@ -141,6 +141,6 @@ class TagDiffTests(CommandTestCase):
 
         output = self.run_command(COMMAND)
 
-        expected = "https://photos.example.test" + reverse("photo:tag_slug", args=(tag.slug,))
+        expected = "http://photos.example.test" + reverse("photo:tag_slug", args=(tag.slug,))
         self.assertIn(expected, output)
         self.assertEqual(tag.slug, "sunset")

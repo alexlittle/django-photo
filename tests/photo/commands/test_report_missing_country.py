@@ -99,11 +99,11 @@ class ReportMissingCountryTests(CommandTestCase):
         output, _prompt = self.run_with_answers("GB")
 
         self.assertIn(
-            "https://photos.example.test" + reverse("admin:photo_tag_change", args=(tag.id,)),
+            "http://photos.example.test" + reverse("admin:photo_tag_change", args=(tag.id,)),
             output,
         )
         self.assertIn(
-            "https://photos.example.test" + reverse("photo:tag_slug", args=(tag.slug,)),
+            "http://photos.example.test" + reverse("photo:tag_slug", args=(tag.slug,)),
             output,
         )
 

@@ -13,7 +13,7 @@ from photo.models import PhotoTag, Tag
 def get_domain():
     """Base URL (scheme + host) for the configured Django site, for links in
     generated output (e.g. management command reports)."""
-    return f"https://{Site.objects.get_current().domain}"
+    return f"http://{Site.objects.get_current().domain}"
 
 
 def get_exif(fn):

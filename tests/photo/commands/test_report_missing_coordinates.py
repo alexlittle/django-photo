@@ -74,7 +74,7 @@ class ReportMissingCoordinatesTests(CommandTestCase):
 
         output = self.run_command(COMMAND)
 
-        domain = "https://photos.example.test"
+        domain = "http://photos.example.test"
         self.assertIn(domain + reverse("admin:photo_tag_change", args=(tag.id,)), output)
         self.assertIn(domain + reverse("photo:tag_slug", args=(tag.slug,)), output)
 

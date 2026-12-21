@@ -8,6 +8,9 @@ callables and actions, not in Django's own admin machinery.
 
 from unittest.mock import patch
 
+from django.contrib.admin.sites import AdminSite
+from django.contrib.auth import get_user_model
+from django.test import RequestFactory
 from django.urls import reverse
 
 from photo.admin import AlbumAdmin, PhotoAdmin, TagAdmin
@@ -81,7 +84,9 @@ class PhotoAdminTests(PhotoRootTestCase):
 class TagAdminTests(PhotoRootTestCase):
     def setUp(self):
         super().setUp()
-        self.admin = TagAdmin(model=Tag, admin_site=None)
+        self.admin = TagAdmin(model=Tag, admin_site=AdminSite())
+        self.request = RequestFactory().get("/")
+        self.request.user = get_user_model().objects.create_superuser("admin", "a@example.com", "x")
 
     def test_view_url_links_to_the_tag_page(self):
         tag = create_tag("Beach")
@@ -91,14 +96,31 @@ class TagAdminTests(PhotoRootTestCase):
         self.assertIn(reverse("photo:tag_slug", args=(tag.slug,)), html)
         self.assertIn(">View<", html)
 
-    def test_mark_category_place_sets_the_place_category_on_every_tag_in_the_queryset(self):
+    def _mark_actions(self):
+        return {
+            desc: func
+            for func, _name, desc in self.admin.get_actions(self.request).values()
+            if desc.startswith("Mark category: ")
+        }
+
+    def test_get_actions_offers_a_mark_action_for_every_category_in_the_database(self):
+        TagCategory.objects.create(name="Place")
+        TagCategory.objects.create(name="Brand New Category")
+
+        self.assertEqual(
+            set(self._mark_actions()),
+            {"Mark category: Place", "Mark category: Brand New Category"},
+        )
+
+    def test_a_mark_action_sets_its_category_on_every_tag_in_the_queryset(self):
         place = TagCategory.objects.create(name="Place")
         TagCategory.objects.create(name="Person")
         beach = create_tag("Beach")
         hills = create_tag("Hills")
         untouched = create_tag("Grandma")
 
-        self.admin.mark_category_place(None, Tag.objects.filter(id__in=[beach.id, hills.id]))
+        action = self._mark_actions()["Mark category: Place"]
+        action(self.admin, None, Tag.objects.filter(id__in=[beach.id, hills.id]))
 
         beach.refresh_from_db()
         hills.refresh_from_db()
@@ -107,32 +129,8 @@ class TagAdminTests(PhotoRootTestCase):
         self.assertEqual(hills.tagcategory, place)
         self.assertIsNone(untouched.tagcategory)
 
-    def test_every_mark_category_action_assigns_the_matching_category(self):
-        actions_and_names = [
-            ("mark_category_place", "Place"),
-            ("mark_category_person", "Person"),
-            ("mark_category_animal", "Animal"),
-            ("mark_category_date", "Date"),
-            ("mark_category_object", "Object"),
-            ("mark_category_food", "Food"),
-            ("mark_category_event", "Event"),
-            ("mark_category_activity", "Activity"),
-            ("mark_category_organisation", "Organisation"),
-            ("mark_category_label", "Label"),
-        ]
-        for action_name, category_name in actions_and_names:
-            category = TagCategory.objects.create(name=category_name)
-            tag = create_tag(f"tag-for-{category_name}")
+    def test_actions_are_not_cached_so_new_categories_appear_straight_away(self):
+        self.assertEqual(self._mark_actions(), {})
+        TagCategory.objects.create(name="Vehicle")
 
-            getattr(self.admin, action_name)(None, Tag.objects.filter(id=tag.id))
-
-            tag.refresh_from_db()
-            self.assertEqual(
-                tag.tagcategory, category, f"{action_name} did not assign {category_name}"
-            )
-
-    def test_mark_category_action_raises_when_the_category_does_not_exist(self):
-        tag = create_tag("Beach")
-
-        with self.assertRaises(TagCategory.DoesNotExist):
-            self.admin.mark_category_place(None, Tag.objects.filter(id=tag.id))
+        self.assertIn("Mark category: Vehicle", self._mark_actions())
