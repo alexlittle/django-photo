@@ -19,7 +19,7 @@ dependencies = [
     "pillow==13.0.0",
     "python-dateutil==4.0.0",
     "python-xmp-toolkit==2.1.0",
-    "reportlab==5.1.3",
+    "reportlab==5.2.0",
     "requests==2.34.2",
     "six==1.17.0",
     "sorl-thumbnail>=12.4",
@@ -72,7 +72,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 dev = [
     "pytest-cov==7.1.0",
     "interrogate==1.7.0",
-    "pydoclint==0.12.0",
+    "pydoclint==0.12.1",
     "setuptools==84.2.1",
     "pytest==9.2.0",
     "ruff==0.17.8",
